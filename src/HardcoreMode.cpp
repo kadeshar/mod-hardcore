@@ -2,10 +2,10 @@
  * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
  */
 
-#include "ScriptMgr.h"
-#include "Player.h"
-#include "Config.h"
 #include "Chat.h"
+#include "Config.h"
+#include "Player.h"
+#include "ScriptMgr.h"
 
 class HardcoreMode : public PlayerScript
 {
@@ -16,7 +16,7 @@ public:
 
     void OnPlayerLogin(Player* player) override
     {
-        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsHeadless())
         {
             if (player->isDead())
             {
@@ -31,7 +31,7 @@ public:
 
     void OnPlayerLevelChanged(Player* player, uint8 /*oldlevel*/) override
     {
-        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsHeadless())
         {
             this->sendHarcoreStatus(player);
         }
@@ -39,7 +39,7 @@ public:
 
     void OnPlayerJustDied(Player* player) override
     {
-        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsHeadless())
         {
             Group* group = player->GetGroup();
             if (group)
@@ -52,7 +52,7 @@ public:
 
     void OnPlayerReleasedGhost(Player* player) override
     {
-        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsHeadless())
         {
             ChatHandler(player->GetSession()).PSendSysMessage("You'll be a ghost forever...");
             return;
@@ -61,7 +61,7 @@ public:
 
     void OnPlayerPVPKill(Player* /*killer*/, Player* killed) override
     {
-        if (getHardcoreEnabledForPlayer(killed) && !killed->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(killed) && !killed->GetSession()->IsHeadless())
         {
             ChatHandler(killed->GetSession()).PSendSysMessage("Some player killed you... in hardcore.");
             return;
@@ -70,7 +70,7 @@ public:
 
     void OnPlayerKilledByCreature(Creature* /*killer*/, Player* killed) override
     {
-        if (getHardcoreEnabledForPlayer(killed) && !killed->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(killed) && !killed->GetSession()->IsHeadless())
         {
             ChatHandler(killed->GetSession()).PSendSysMessage("You died during a hardcore session... Skills issues.");
             return;
@@ -79,7 +79,7 @@ public:
 
     bool OnPlayerCanResurrect(Player* player) override
     { // We keep this function just to prevent some exploits for reviving
-        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && !player->GetSession()->IsHeadless())
         {
             ChatHandler(player->GetSession()).PSendSysMessage("You can't get revived. Git Gud.");
             player->KillPlayer();
@@ -91,7 +91,7 @@ public:
 
     bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 language, std::string& msg) override
     {
-        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsHeadless())
         {
             return false;
         }
@@ -100,7 +100,7 @@ public:
 
     bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 language, std::string& msg, Player* receiver) override
     {
-        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsHeadless())
         {
             return false;
         }
@@ -109,7 +109,7 @@ public:
 
     bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 language, std::string& msg, Group* group) override
     {
-        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsHeadless())
         {
             return false;
         }
@@ -118,7 +118,7 @@ public:
 
     bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 language, std::string& msg, Guild* guild) override
     {
-        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsHeadless())
         {
             return false;
         }
@@ -127,7 +127,7 @@ public:
 
     bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 language, std::string& msg, Channel* channel) override
     {
-        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsHeadless())
         {
             return false;
         }
@@ -136,7 +136,7 @@ public:
 
     bool OnPlayerCanGroupInvite(Player* player, std::string& membername) override
     {
-        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsHeadless())
         {
             ChatHandler(player->GetSession()).PSendSysMessage("You can't invite players to a group while dead.");
             return false;
@@ -146,7 +146,7 @@ public:
 
     bool OnPlayerCanGroupAccept(Player* player, Group* group) override
     {
-        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsBot())
+        if (getHardcoreEnabledForPlayer(player) && player->isDead() && !player->GetSession()->IsHeadless())
         {
             ChatHandler(player->GetSession()).PSendSysMessage("You can't be a part of a group.");
             return false;
@@ -157,7 +157,7 @@ public:
 private:
     void sendHarcoreStatus(Player* player)
     {
-        if (player->IsGameMaster() || player->GetSession()->IsBot())
+        if (player->IsGameMaster() || player->GetSession()->IsHeadless())
         {
             return;
         }
@@ -191,14 +191,14 @@ public:
     {
     }
 
-    bool CanPacketReceive(WorldSession* session, WorldPacket& packet) override
+    bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (!sConfigMgr->GetOption<bool>("ModHardcore.Enable", false))
         {
             return true;
         }
 
-        if (!session)
+        if (!session || session->IsHeadless())
         {
             return true;
         }
