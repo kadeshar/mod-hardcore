@@ -2,10 +2,10 @@
  * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
  */
 
-#include "ScriptMgr.h"
-#include "Player.h"
-#include "Config.h"
 #include "Chat.h"
+#include "Config.h"
+#include "Player.h"
+#include "ScriptMgr.h"
 
 class HardcoreMode : public PlayerScript
 {
@@ -191,14 +191,14 @@ public:
     {
     }
 
-    bool CanPacketReceive(WorldSession* session, WorldPacket& packet) override
+    bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (!sConfigMgr->GetOption<bool>("ModHardcore.Enable", false))
         {
             return true;
         }
 
-        if (!session)
+        if (!session || session->IsBot())
         {
             return true;
         }
